@@ -1,0 +1,10 @@
+.venv/
+.env
+data/*.db
+*.session
+*.session-journal
+google_credentials.json
+data/google_token.json
+__pycache__/
+*.pyc
+.DS_Store

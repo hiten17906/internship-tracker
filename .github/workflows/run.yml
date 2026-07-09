@@ -1,0 +1,58 @@
+name: Internship Tracker
+
+on:
+  schedule:
+    # Every 30 minutes. Sized to stay comfortably within the 2000 free
+    # Actions minutes/month GitHub gives private repos -- see deploy/README.md
+    # before tightening this.
+    - cron: "*/30 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: internship-tracker-run
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Write secrets to disk
+        run: |
+          cat > .env <<EOF
+          TELEGRAM_API_ID=${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH=${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_PHONE=${{ secrets.TELEGRAM_PHONE }}
+          TELEGRAM_SESSION_NAME=telegram_tracker
+          DB_PATH=data/tracker.db
+          GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL=gemini-flash-latest
+          GOOGLE_CALENDAR_CREDENTIALS_PATH=google_credentials.json
+          GOOGLE_CALENDAR_TOKEN_PATH=data/google_token.json
+          CALENDAR_TIMEZONE=Asia/Kolkata
+          EOF
+          printf '%s' "${{ secrets.GOOGLE_CREDENTIALS_JSON }}" > google_credentials.json
+
+      - name: Run pipeline
+        run: python main.py --run-once
+
+      - name: Commit updated state
+        run: |
+          rm -f google_credentials.json .env
+          git config user.name "internship-tracker-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/ telegram_tracker.session* 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "Automated sync $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          git push
