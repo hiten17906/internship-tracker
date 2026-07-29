@@ -53,7 +53,9 @@ python main.py --sync
 
 ## Deployment
 
-Runs on a GitHub Actions schedule (`.github/workflows/run.yml`) rather than a server you have to keep on. Because the workflow needs to persist a live Telegram session between scheduled runs, that part has to live in a **separate private repository** — never in a public one. See [deploy/README.md](deploy/README.md) for the full setup and the reasoning behind that split.
+Runs on a GitHub Actions schedule rather than a server you have to keep on. Because the workflow needs to persist a live Telegram session between scheduled runs, that part has to live in a **separate private repository** — never in a public one.
+
+The workflow is included here as [deploy/run.yml](deploy/run.yml) — a reference copy, kept out of `.github/workflows/` on purpose so this public repo never tries to run it. See [deploy/README.md](deploy/README.md) for the full setup and the reasoning behind that split.
 
 ## Status
 

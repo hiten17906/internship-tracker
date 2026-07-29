@@ -1,3 +1,8 @@
+# Reference copy -- deliberately NOT in .github/workflows/, so this public repo
+# never runs it. This repo holds no credentials, so a scheduled run here would
+# only fail. To deploy: copy this file to .github/workflows/run.yml in your
+# PRIVATE repo and add the secrets listed in deploy/README.md.
+
 name: Internship Tracker
 
 on:

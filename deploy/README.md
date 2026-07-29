@@ -7,7 +7,13 @@
 > follow the steps below there.
 
 Runs `main.py --run-once` on a schedule using GitHub's own servers -- no VM,
-no SSH, nothing to keep powered on. The workflow is `.github/workflows/run.yml`.
+no SSH, nothing to keep powered on.
+
+The workflow is `deploy/run.yml` in this repo. It sits there rather than in
+`.github/workflows/` on purpose: GitHub schedules any workflow it finds in
+`.github/workflows/`, and this public repo has no secrets, so every run would
+fail. **Copy it to `.github/workflows/run.yml` in your private repo** -- that
+is where it is meant to execute.
 
 ## How state persists between runs
 
@@ -42,11 +48,10 @@ before committing anything back.
 
 ### First push
 
-The repo needs to start with a working `telegram_tracker.session` and
-`data/google_token.json` already committed (both created locally by running
-`--sync` and `--calendar-auth` at least once, which you've already done) --
-otherwise the first run has nothing to authenticate with, and the Calendar
-step still can't run headlessly.
+The private repo needs to start with a working `telegram_tracker.session` and
+`data/google_token.json` already committed -- both are created locally by
+running `--sync` and `--calendar-auth` at least once. Otherwise the first run
+has nothing to authenticate with, and the Calendar step can't run headlessly.
 
 ## Cost -- read this before changing the schedule
 
@@ -55,7 +60,7 @@ pip caching is sized to land comfortably inside that (roughly 1400-1600
 min/month depending on run time). Going tighter than every ~20 minutes risks
 crossing into paid usage. Check actual usage anytime at
 https://github.com/settings/billing -- if it's creeping up, loosen the cron
-expression in `.github/workflows/run.yml` (`*/30 * * * *`).
+expression (`*/30 * * * *`) in your private repo's `.github/workflows/run.yml`.
 
 Also note: GitHub deprioritizes scheduled workflows on quiet repos, so a run
 can occasionally fire late (sometimes by 10-20+ minutes) -- fine for
