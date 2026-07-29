@@ -48,9 +48,13 @@ extraction, Calendar sync) are now in scope, per explicit user direction to
 build the full described system rather than stopping at Phase 1. Dashboard
 and mobile/notification features are still out of scope unless requested.
 
-The system also runs unattended on a schedule (Oracle Cloud Always Free VM,
-systemd timer running `main.py --run-once` periodically) rather than only
-on-demand from a laptop -- see `deploy/`.
+The system also runs unattended on a schedule rather than only on-demand from
+a laptop: a GitHub Actions workflow runs `main.py --run-once` every 30
+minutes. That scheduler runs from a separate **private** repo, not this one --
+it commits the updated database and Telegram session back to the repo between
+runs, so it can never live in a public repo. Here the workflow is kept only as
+a reference copy at `deploy/run.yml`, deliberately outside `.github/workflows/`
+so this repo never schedules it. See `deploy/README.md`.
 
 ## Tech Stack
 
@@ -60,7 +64,7 @@ on-demand from a laptop -- see `deploy/`.
 - python-dotenv for secrets
 - Google Gemini API (free tier) for event extraction
 - Google Calendar API (OAuth, primary calendar) for confirmed events
-- systemd (user timer) for unattended scheduling on the deploy VM
+- GitHub Actions (scheduled workflow) for unattended runs
 
 ## Project Structure
 
@@ -76,7 +80,9 @@ main.py:
 - Application entry point and CLI (see `python main.py --help` for the full command list)
 
 deploy/:
-- setup.sh, systemd unit files, and a runbook for the always-on VM
+- run.yml: reference copy of the scheduled workflow, kept out of
+  `.github/workflows/` so this repo never runs it
+- README.md: deployment runbook (secrets, state persistence, scheduling cost)
 
 data/:
 - Local database file and the Google Calendar token (both gitignored)
